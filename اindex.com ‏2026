@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מדריך תרופות לשחרור — טיפול נמרץ לב</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --ink: #132238;
+      --muted: #52657a;
+      --accent: #0f6cbd;
+      --accent-soft: #e6f2fc;
+      --warn-bg: #fff4e5;
+      --warn-border: #e08e1b;
+      --ok: #1b7f5c;
+      --ok-soft: #e7f6f0;
+      --border: #dce5ef;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Heebo", "Noto Sans Arabic", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      padding: 16px 16px 96px;
+      -webkit-text-size-adjust: 100%;
+    }
+    .app { max-width: 720px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #0b4f8a, #0f6cbd);
+      color: #fff;
+      padding: 20px;
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(11, 79, 138, 0.14);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    header p { margin: 0; font-size: 0.92rem; opacity: 0.95; }
+    .lang-switch {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #ffffff;
+      color: #0b4f8a;
+    }
+    .warning-banner {
+      background: var(--warn-bg);
+      border-right: 5px solid var(--warn-border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      font-size: 0.94rem;
+    }
+    .search-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 12px 42px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.96rem;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(15, 108, 189, 0.14);
+    }
+    .search-icon {
+      position: absolute;
+      top: 50%;
+      right: 14px;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-clear {
+      position: absolute;
+      top: 50%;
+      left: 10px;
+      transform: translateY(-50%);
+      border: none;
+      background: #e9eff5;
+      color: var(--muted);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 1rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .search-clear.visible { display: inline-flex; }
+    .progress-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 14px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ok);
+      margin-bottom: 6px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--ok-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--ok);
+      transition: width 0.25s ease;
+    }
+    .med-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(19, 34, 56, 0.04);
+    }
+    .med-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .med-title { margin: 0; font-size: 1.1rem; color: var(--accent); }
+    .med-generic { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .dose-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(15, 108, 189, 0.25);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .med-note { margin: 10px 0 12px; font-size: 0.94rem; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ok);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); color: #fff; }
+    button.danger {
+      border-color: #c62828;
+      background: #fdecea;
+      color: #c62828;
+    }
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .fab-add {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--ok);
+      color: #fff;
+      border: none;
+      font-size: 2rem;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(27, 127, 92, 0.35);
+      cursor: pointer;
+      z-index: 50;
+      padding: 0;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(19, 34, 56, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 480px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal h2 { margin: 0 0 14px; font-size: 1.15rem; color: var(--accent); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.94rem;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    footer {
+      margin-top: 20px;
+      padding: 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1 id="t-title"></h1>
+          <p id="t-subtitle"></p>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Language selector">
+          <button type="button" class="lang-btn active" data-lang="he">עברית</button>
+          <button type="button" class="lang-btn" data-lang="ar">العربية</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="warning-banner">
+      <strong id="t-warn-title"></strong>
+      <ul id="t-warn-list" style="margin: 6px 0 0; padding-inline-start: 20px;"></ul>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">&#128269;</span>
+      <input type="search" id="search-input" class="search-input" autocomplete="off" />
+      <button type="button" id="search-clear" class="search-clear" aria-label="Clear search">&times;</button>
+    </div>
+
+    <div class="progress-card">
+      <div class="progress-top">
+        <span id="t-progress-label"></span>
+        <span id="t-progress-count">0 / 0</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div id="meds-container"></div>
+
+    <footer id="t-footer"></footer>
+  </div>
+
+  <button type="button" class="fab-add" id="open-add-modal" aria-label="Add medication">+</button>
+
+  <div class="modal-backdrop" id="add-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2 id="m-title"></h2>
+      <form id="add-med-form">
+        <div class="field">
+          <label id="m-name-lbl" for="f-name"></label>
+          <input id="f-name" required />
+        </div>
+        <div class="field">
+          <label id="m-generic-lbl" for="f-generic"></label>
+          <input id="f-generic" />
+        </div>
+        <div class="field">
+          <label id="m-dose-lbl" for="f-dose"></label>
+          <input id="f-dose" required />
+        </div>
+        <div class="field">
+          <label id="m-time-lbl" for="f-time"></label>
+          <input id="f-time" type="time" value="08:00" required />
+        </div>
+        <div class="field">
+          <label id="m-note-lbl" for="f-note"></label>
+          <textarea id="f-note" rows="2" required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="close-add-modal"></button>
+          <button type="submit" class="primary" id="save-add-med"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      function safeGet(key, fallback) {
+        try {
+          var v = window.localStorage.getItem(key);
+          return v !== null ? v : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function safeSet(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {}
+      }
+
+      function safeParse(str, fallback) {
+        try {
+          var parsed = JSON.parse(str);
+          return parsed !== null && typeof parsed === "object" ? parsed : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      var I18N = {
+        he: {
+          lang: "he",
+          dir: "rtl",
+          title: "מדריך תרופות לשחרור — טיפול נמרץ לב",
+          subtitle: "המרכז הרפואי לגליל, נהריה • פרויקט קיימות והפחתת נייר (החוג לסיעוד, אוניברסיטת חיפה)",
+          warnTitle: "אזהרות בטיחות חיוניות:",
+          warnings: [
+            "אין להפסיק תרופות נוגדות טסיות (אספירין, אפינט, פלוויקס, ברילינטה) ללא הנחיה מפורשת מקרדיולוג.",
+            "הימנעות מאשכוליות (מיץ/פרי) בעת טיפול בסטטינים כגון ליפיטור.",
+            "בכל דימום חריג, כאב חזה או קוצר נשימה — יש לפנות לייעוץ רפואי מיידי."
+          ],
+          searchPlaceholder: "חיפוש תרופה לפי שם, מינון או הסבר...",
+          emptySearch: "לא נמצאו תרופות התואמות לחיפוש.",
+          progressLabel: "התקדמות נטילת תרופות היום",
+          timeLabel: "שעה מומלצת",
+          doseLabel: "מינון",
+          checkedLabel: "סומן כנלקח היום",
+          icsBtn: "הוסף תזכורת ליומן (.ics)",
+          deleteBtn: "מחק",
+          icsSummary: "תזכורת תרופה",
+          footer: "צוות הפרויקט: תאלא כיאל, אמיר רחאל ואלאא נבראוי • בהנחיית סאמי חגאזי ומאיה טרנוצקי. המידע משמש עזר חינוכי ואינו מחליף מרשם או ייעוץ רפואי אישי.",
+          modalTitle: "הוספת תרופה חדשה",
+          nameLbl: "שם התרופה",
+          genericLbl: "שם גנרי / פעיל",
+          doseLbl: "מינון (למשל: 100 מ״ג, כדור 1 ביום)",
+          timeLbl: "שעה מומלצת",
+          noteLbl: "הסבר / ייעוד / אזהרות",
+          cancelBtn: "ביטול",
+          saveBtn: "שמור"
+        },
+        ar: {
+          lang: "ar",
+          dir: "rtl",
+          title: "دليل الأدوية عند الخروج — العناية المركزة للقلب",
+          subtitle: "المركز الطبي للجليل، نهاريا • مشروع الاستدامة وتقليل الورق (قسم التمريض، جامعة حيفا)",
+          warnTitle: "تحذيرات أمان أساسية:",
+          warnings: [
+            "لا توقف مضادات الصفيحات (أسبرين، إفيينت، بلافيكس، بريلينتا) دون تعليمات واضحة من طبيب القلب.",
+            "تجنّب الجريب فروت (عصير أو فاكهة) أثناء العلاج بالستاتين مثل ليبيتور.",
+            "عند أي نزيف غير طبيعي أو ألم في الصدر أو ضيق تنفّس — يجب التوجّه للاستشارة الطبية الفورية."
+          ],
+          searchPlaceholder: "ابحث عن دواء بالاسم أو الجرعة أو الشرح...",
+          emptySearch: "لم يتم العثور على أدوية مطابقة للبحث.",
+          progressLabel: "تقدّم تناول الأدوية اليوم",
+          timeLabel: "الوقت الموصى به",
+          doseLabel: "الجرعة",
+          checkedLabel: "تمّ تناوله اليوم",
+          icsBtn: "إضافة تذكير إلى التقويم (.ics)",
+          deleteBtn: "حذف",
+          icsSummary: "تذكير دواء",
+          footer: "فريق المشروع: تالا كيال، أمير رحال وآلاء نبراوي • بإشراف سامي حجازي ومايا ترنوتسكي. المعلومات تعليمية ولا تغني عن الوصفة الطبية أو الاستشارة الشخصية.",
+          modalTitle: "إضافة دواء جديد",
+          nameLbl: "اسم الدواء",
+          genericLbl: "الاسم العلمي / الفعّال",
+          doseLbl: "الجرعة (مثال: 100 ملغ، حبة واحدة يومياً)",
+          timeLbl: "الوقت الموصى به",
+          noteLbl: "الشرح / دواعي الاستعمال / ملاحظات",
+          cancelBtn: "إلغاء",
+          saveBtn: "حفظ"
+        }
+      };
+
+      var MEDS = [
+        {
+          id: "cartia",
+          name: { he: "אספירין (Cartia)", ar: "أسبرين (Cartia)" },
+          generic: "Acetylsalicylic acid",
+          dose: { he: "100 מ״ג, 1 כדור ביום", ar: "100 ملغ، حبة واحدة يومياً" },
+          time: "08:00",
+          note: {
+            he: "מניעת קרישי דם לאחר אירוע לבבי. ליטול לפי הוראת הרופא (לרוב לאחר ארוחה).",
+            ar: "الوقاية من تجلط الدم بعد نوبة قلبية. يُؤخذ حسب تعليمات الطبيب (غالباً بعد الطعام)."
+          }
+        },
+        {
+          id: "effient",
+          name: { he: "אפינט (Effient)", ar: "إفيينت (Effient)" },
+          generic: "Prasugrel",
+          dose: { he: "10 מ״ג, 1 כדור ביום", ar: "10 ملغ، حبة واحدة يومياً" },
+          time: "08:30",
+          note: {
+            he: "מעכב צימוד טסיות. אין להפסיק על דעת עצמך; לשים לב לסימני דימום.",
+            ar: "مثبّط لتجمّع الصفائح الدموية. لا يُوقف ذاتياً؛ يُراقب ظهور أي علامات نزيف."
+          }
+        },
+        {
+          id: "lipitor",
+          name: { he: "ליפיטור (Atorvastatin)", ar: "ليبيتور (Atorvastatin)" },
+          generic: "Atorvastatin",
+          dose: { he: "10–80 מ״ג, 1 כדור ביום", ar: "10–80 ملغ، حبة واحدة يومياً" },
+          time: "20:00",
+          note: {
+            he: "הפחתת כולסטרול וייצוב פלאק עורקי. להימנע מאשכוליות.",
+            ar: "خفض الكوليسترول وتثبيت اللويحات الشريانية. يُمنع تناول الجريب فروت."
+          }
+        },
+        {
+          id: "plavix",
+          name: { he: "פלוויקס (Clopidogrel)", ar: "بلافيكس (Clopidogrel)" },
+          generic: "Clopidogrel",
+          dose: { he: "75 מ״ג, 1 כדור ביום", ar: "75 ملغ، حبة واحدة يومياً" },
+          time: "09:00",
+          note: {
+            he: "מניעת חסימת תומכן (סטנט). להקפיד על רצף טיפולי יומי.",
+            ar: "منع انسداد الدعامة (الشبكة). يُلتزم بالاستمرارية العلاجية اليومية."
+          }
+        },
+        {
+          id: "brilinta",
+          name: { he: "ברילינטה (Ticagrelor)", ar: "بريلينتا (Ticagrelor)" },
+          generic: "Ticagrelor",
+          dose: { he: "90 מ״ג, 2 כדורים ביום", ar: "90 ملغ، حبتان يومياً" },
+          time: "08:00",
+          note: {
+            he: "נוגד טסיות. לעיתים מופיעה תחושת קוצר נשימה קלה — יש לעדכן רופא אם נמשכת.",
+            ar: "مضاد للصفائح. قد يسبّب ضيق تنفس خفيفاً — يُبلّغ الطبيب إذا استمر."
+          }
+        }
+      ];
+
+      var LANG_KEY = "cardio_meds_lang_v2";
+      var STORAGE_KEY = "cardio_meds_checks_v2";
+      var CUSTOM_KEY = "cardio_meds_custom_v2";
+
+      var currentLang = safeGet(LANG_KEY, "he");
+      if (!I18N[currentLang]) currentLang = "he";
+
+      var saved = safeParse(safeGet(STORAGE_KEY, "{}"), {});
+      var customMeds = safeParse(safeGet(CUSTOM_KEY, "[]"), []);
+      if (!Array.isArray(customMeds)) customMeds = [];
+      var searchQuery = "";
+
+      function getAllMeds() {
+        return MEDS.concat(customMeds);
+      }
+
+      function textOf(val, lang) {
+        if (typeof val === "string") return val;
+        if (val && typeof val === "object") return val[lang] || val.he || val.ar || "";
+        return "";
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function updateProgress() {
+        var all = getAllMeds();
+        var done = 0;
+        for (var i = 0; i < all.length; i++) {
+          if (saved[all[i].id]) done++;
+        }
+        var total = all.length;
+        var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        document.getElementById("t-progress-count").textContent = done + " / " + total;
+        document.getElementById("progress-fill").style.width = pct + "%";
+      }
+
+      function applyI18n() {
+        var t = I18N[currentLang];
+        document.documentElement.lang = t.lang;
+        document.documentElement.dir = t.dir;
+        document.title = t.title;
+        document.getElementById("t-title").textContent = t.title;
+        document.getElementById("t-subtitle").textContent = t.subtitle;
+        document.getElementById("t-warn-title").textContent = t.warnTitle;
+
+        var warnList = document.getElementById("t-warn-list");
+        warnList.innerHTML = "";
+        t.warnings.forEach(function (w) {
+          var li = document.createElement("li");
+          li.textContent = w;
+          warnList.appendChild(li);
+        });
+
+        document.getElementById("search-input").placeholder = t.searchPlaceholder;
+        document.getElementById("t-progress-label").textContent = t.progressLabel;
+        document.getElementById("t-footer").textContent = t.footer;
+
+        document.getElementById("m-title").textContent = t.modalTitle;
+        document.getElementById("m-name-lbl").textContent = t.nameLbl;
+        document.getElementById("m-generic-lbl").textContent = t.genericLbl;
+        document.getElementById("m-dose-lbl").textContent = t.doseLbl;
+        document.getElementById("m-time-lbl").textContent = t.timeLbl;
+        document.getElementById("m-note-lbl").textContent = t.noteLbl;
+        document.getElementById("close-add-modal").textContent = t.cancelBtn;
+        document.getElementById("save-add-med").textContent = t.saveBtn;
+
+        var btns = document.querySelectorAll(".lang-btn");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].classList.toggle("active", btns[i].getAttribute("data-lang") === currentLang);
+        }
+      }
+
+      function downloadICS(med) {
+        try {
+          var t = I18N[currentLang];
+          var parts = (med.time || "08:00").split(":");
+          var hh = parts[0] || "08";
+          var mm = parts[1] || "00";
+          var now = new Date();
+          function pad(n) { return String(n).padStart(2, "0"); }
+          var dtStart = "" + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "T" + hh + mm + "00";
+          var name = textOf(med.name, currentLang);
+          var note = textOf(med.note, currentLang);
+          var ics = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "PRODID:-//Galilee MC//CardioMeds//HE",
+            "BEGIN:VEVENT",
+            "UID:" + med.id + "@cardio-meds",
+            "DTSTART:" + dtStart,
+            "RRULE:FREQ=DAILY",
+            "SUMMARY:" + t.icsSummary + ": " + name,
+            "DESCRIPTION:" + note,
+            "END:VEVENT",
+            "END:VCALENDAR"
+          ].join("\r\n");
+
+          var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = med.id + "-reminder.ics";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        } catch (e) {}
+      }
+
+      function matchesSearch(med, q) {
+        if (!q) return true;
+        var needle = q.toLowerCase();
+        var haystack = [
+          textOf(med.name, "he"),
+          textOf(med.name, "ar"),
+          med.generic || "",
+          textOf(med.dose, "he"),
+          textOf(med.dose, "ar"),
+          textOf(med.note, "he"),
+          textOf(med.note, "ar")
+        ].join(" ").toLowerCase();
+        return haystack.indexOf(needle) !== -1;
+      }
+
+      function renderMeds() {
+        var t = I18N[currentLang];
+        var container = document.getElementById("meds-container");
+        container.innerHTML = "";
+        updateProgress();
+
+        var filtered = getAllMeds().filter(function (med) {
+          return matchesSearch(med, searchQuery);
+        });
+
+        if (filtered.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = t.emptySearch;
+          container.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach(function (med) {
+          var card = document.createElement("div");
+          card.className = "med-card";
+          var checkedAttr = saved[med.id] ? "checked" : "";
+          var name = escapeHtml(textOf(med.name, currentLang));
+          var generic = escapeHtml(med.generic || "");
+          var dose = escapeHtml(textOf(med.dose, currentLang));
+          var note = escapeHtml(textOf(med.note, currentLang));
+          var time = escapeHtml(med.time || "08:00");
+          var isCustom = customMeds.some(function (m) { return m.id === med.id; });
+
+          card.innerHTML =
+            '<div class="med-top">' +
+              '<div>' +
+                '<h2 class="med-title">' + name + '</h2>' +
+                '<div class="med-generic">' + (generic ? generic + ' • ' : '') + t.timeLabel + ': ' + time + '</div>' +
+              '</div>' +
+              (dose ? '<span class="dose-badge">' + t.doseLabel + ': ' + dose + '</span>' : '') +
+            '</div>' +
+            '<p class="med-note">' + note + '</p>' +
+            '<label class="check-row">' +
+              '<input type="checkbox" data-id="' + escapeHtml(med.id) + '" ' + checkedAttr + ' /> ' +
+              t.checkedLabel +
+            '</label>' +
+            '<div class="actions">' +
+              '<button class="primary" type="button" data-ics="' + escapeHtml(med.id) + '">' + t.icsBtn + '</button>' +
+              (isCustom ? '<button class="danger" type="button" data-del="' + escapeHtml(med.id) + '">' + t.deleteBtn + '</button>' : '') +
+            '</div>';
+
+          container.appendChild(card);
+        });
+      }
+
+      var langBtns = document.querySelectorAll(".lang-btn");
+      for (var i = 0; i < langBtns.length; i++) {
+        langBtns[i].addEventListener("click", function () {
+          currentLang = this.getAttribute("data-lang");
+          safeSet(LANG_KEY, currentLang);
+          applyI18n();
+          renderMeds();
+        });
+      }
+
+      var searchInput = document.getElementById("search-input");
+      var searchClear = document.getElementById("search-clear");
+      searchInput.addEventListener("input", function () {
+        searchQuery = this.value.trim();
+        searchClear.classList.toggle("visible", searchQuery.length > 0);
+        renderMeds();
+      });
+      searchClear.addEventListener("click", function () {
+        searchInput.value = "";
+        searchQuery = "";
+        searchClear.classList.remove("visible");
+        searchInput.focus();
+        renderMeds();
+      });
+
+      var modal = document.getElementById("add-modal");
+      document.getElementById("open-add-modal").addEventListener("click", function () {
+        modal.classList.add("open");
+        document.getElementById("f-name").focus();
+      });
+      document.getElementById("close-add-modal").addEventListener("click", function () {
+        modal.classList.remove("open");
+      });
+      modal.addEventListener("click", function (e) {
+        if (e.target === modal) modal.classList.remove("open");
+      });
+
+      document.getElementById("add-med-form").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = document.getElementById("f-name").value.trim();
+        var generic = document.getElementById("f-generic").value.trim();
+        var dose = document.getElementById("f-dose").value.trim();
+        var time = document.getElementById("f-time").value || "08:00";
+        var note = document.getElementById("f-note").value.trim();
+        if (!name || !note) return;
+
+        customMeds.push({
+          id: "custom-" + Date.now(),
+          name: name,
+          generic: generic,
+          dose: dose,
+          time: time,
+          note: note
+        });
+        safeSet(CUSTOM_KEY, JSON.stringify(customMeds));
+        this.reset();
+        document.getElementById("f-time").value = "08:00";
+        modal.classList.remove("open");
+        renderMeds();
+      });
+
+      var medsContainer = document.getElementById("meds-container");
+      medsContainer.addEventListener("change", function (e) {
+        if (e.target && e.target.matches('input[type="checkbox"]')) {
+          var id = e.target.getAttribute("data-id");
+          saved[id] = e.target.checked;
+          safeSet(STORAGE_KEY, JSON.stringify(saved));
+          updateProgress();
+        }
+      });
+      medsContainer.addEventListener("click", function (e) {
+        var icsId = e.target && e.target.getAttribute("data-ics");
+        if (icsId) {
+          var med = getAllMeds().find(function (m) { return m.id === icsId; });
+          if (med) downloadICS(med);
+          return;
+        }
+        var delId = e.target && e.target.getAttribute("data-del");
+        if (delId) {
+          customMeds = customMeds.filter(function (m) { return m.id !== delId; });
+          delete saved[delId];
+          safeSet(CUSTOM_KEY, JSON.stringify(customMeds));
+          safeSet(STORAGE_KEY, JSON.stringify(saved));
+          renderMeds();
+        }
+      });
+
+      applyI18n();
+      renderMeds();
+    })();
+  </script>
+</body>
+</html>
